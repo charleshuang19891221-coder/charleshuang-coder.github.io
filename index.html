@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="影院盈亏计算器" />
+  <meta name="theme-color" content="#0e2744" />
+
+  <title>影院盈亏计算器</title>
+  <style>
+    :root {
+      --ink: #102033;
+      --muted: #5c6b7a;
+      --line: #e4e9ef;
+      --paper: #ffffff;
+      --bg: #f3f5f8;
+      --navy: #0e2744;
+      --navy-2: #16365c;
+      --accent: #1f6feb;
+      --good: #0f7b4c;
+      --good-bg: #e8f6ef;
+      --bad: #b42318;
+      --bad-bg: #fdecea;
+      --field: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .top {
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      text-align: center;
+      padding: 36px 20px 32px;
+    }
+    .eyebrow {
+      margin: 0 0 8px;
+      letter-spacing: 0.18em;
+      font-size: 12px;
+      color: rgba(255,255,255,0.62);
+    }
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+    }
+    .creator {
+      margin: 10px 0 0;
+      font-size: 14px;
+      color: rgba(255,255,255,0.78);
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: -18px auto 40px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 22px 8px;
+      box-shadow: 0 10px 30px rgba(16, 32, 51, 0.05);
+    }
+    h2 {
+      margin: 0 0 16px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+    }
+    .block + .block { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label.field { display: block; margin-bottom: 14px; }
+    .lbl {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .unit { color: #8a97a6; }
+    input, select {
+      width: 100%;
+      height: 44px;
+      border: 1px solid #d5dde6;
+      border-radius: 10px;
+      background: var(--field);
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      padding: 0 12px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
+    }
+    .result { padding-bottom: 18px; }
+    .profit {
+      border-radius: 14px;
+      padding: 18px 16px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      background: #f4f7fb;
+    }
+    .profit .k { margin: 0; color: var(--muted); font-size: 13px; }
+    .profit .v {
+      margin: 4px 0 0;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .profit .s { margin: 2px 0 0; font-size: 13px; }
+    .profit.good { background: var(--good-bg); }
+    .profit.good .v, .profit.good .s { color: var(--good); }
+    .profit.bad { background: var(--bad-bg); }
+    .profit.bad .v, .profit.bad .s { color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { padding: 9px 4px; font-size: 14px; border-bottom: 1px solid var(--line); }
+    th { text-align: left; color: var(--muted); font-weight: 500; font-size: 12px; }
+    th:last-child, td:last-child { text-align: right; }
+    tr.sum td { font-weight: 650; }
+    tr.total td { font-weight: 700; border-bottom: 0; padding-top: 12px; }
+    .note {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 4px 0 14px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: #fbfcfd;
+    }
+    .chip span { display: block; color: var(--muted); font-size: 12px; }
+    .chip strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+    .chip.on { border-color: #b9cdf3; background: #f3f7ff; }
+    @media (max-width: 820px) {
+      .wrap { grid-template-columns: 1fr; margin-top: 14px; }
+      h1 { font-size: 26px; }
+      .grid2, .compare { grid-template-columns: 1fr; }
+      .profit .v { font-size: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <p class="eyebrow">CINEMA OPERATIONS</p>
+    <h1>影院盈亏计算器</h1>
+    <p class="creator">创作者：Charles</p>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="block">
+        <h2>收入</h2>
+        <label class="field">
+          <span class="lbl">年总票房 <span class="unit">万元</span></span>
+          <input id="box" type="number" inputmode="decimal" placeholder="输入年总票房" />
+        </label>
+        <label class="field">
+          <span class="lbl">分账比例 <span class="unit">%，默认 52</span></span>
+          <input id="share" type="number" inputmode="decimal" value="52" />
+        </label>
+        <label class="field">
+          <span class="lbl">卖品占比 <span class="unit">占年总票房</span></span>
+          <select id="snack"></select>
+        </label>
+        <label class="field">
+          <span class="lbl">卖品成本占比 <span class="unit">占卖品收入，%</span></span>
+          <input id="snackCost" type="number" inputmode="decimal" placeholder="输入卖品成本占比" />
+        </label>
+      </div>
+
+      <div class="block">
+        <h2>月度费用</h2>
+        <label class="field">
+          <span class="lbl">房租扣点 <span class="unit">占年总票房</span></span>
+          <select id="rentCut"></select>
+        </label>
+        <label class="field">
+          <span class="lbl">月房租费 <span class="unit">万元</span></span>
+          <input id="rent" type="number" inputmode="decimal" placeholder="0" />
+        </label>
+        <div class="grid2">
+          <label class="field">
+            <span class="lbl">月管理费 <span class="unit">万元</span></span>
+            <input id="manage" type="number" inputmode="decimal" placeholder="0" />
+          </label>
+          <label class="field">
+            <span class="lbl">月空调费 <span class="unit">万元</span></span>
+            <input id="ac" type="number" inputmode="decimal" placeholder="0" />
+          </label>
+          <label class="field">
+            <span class="lbl">月电费 <span class="unit">万元</span></span>
+            <input id="power" type="number" inputmode="decimal" placeholder="0" />
+          </label>
+          <label class="field">
+            <span class="lbl">月人工费 <span class="unit">万元</span></span>
+            <input id="labor" type="number" inputmode="decimal" placeholder="0" />
+          </label>
+          <label class="field">
+            <span class="lbl">月保养维修费 <span class="unit">万元</span></span>
+            <input id="maintain" type="number" inputmode="decimal" placeholder="0" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result">
+      <h2>年总盈利</h2>
+      <div class="profit" id="profitBox">
+        <p class="k">年总盈利（万元）</p>
+        <p class="v" id="profit">0</p>
+        <p class="s" id="profitState">持平</p>
+      </div>
+      <div class="compare">
+        <div class="chip" id="fixedChip"><span>固定房租（年）</span><strong id="fixedRent">0 万元</strong></div>
+        <div class="chip" id="cutChip"><span>票房扣点房租（年）</span><strong id="cutRent">0 万元</strong></div>
+      </div>
+      <table>
+        <thead><tr><th>项目</th><th>金额（万元）</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note">年总盈利 = 分账金额 + 卖品 − 卖品成本 − 年房租 − 其余五项月费用之和 × 12。卖品成本 = 卖品 × 卖品成本占比。年房租取固定房租（月房租费 × 12）和票房扣点（年总票房 × 扣点比例）中较高的一项。分账金额按影院留存的票房分成计入收入。</p>
+    </section>
+  </main>
+
+  <script>
+    function fill(id, from, to, selected) {
+      var el = document.getElementById(id);
+      for (var p = from; p <= to; p++) {
+        var opt = document.createElement("option");
+        opt.value = String(p);
+        opt.textContent = p + "%";
+        if (p === selected) opt.selected = true;
+        el.appendChild(opt);
+      }
+    }
+    fill("snack", 5, 15, 8);
+    fill("rentCut", 8, 15, 12);
+
+    function num(id) {
+      var raw = document.getElementById(id).value.replace(/,/g, "").replace(/，/g, "").trim();
+      var n = Number(raw);
+      return Number.isFinite(n) ? n : 0;
+    }
+    function money(n) {
+      return n.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
+    }
+
+    function calc() {
+      var box = num("box");
+      var sharePct = num("share");
+      var snackPct = num("snack");
+      var snackCostPct = num("snackCost");
+      var rentCutPct = num("rentCut");
+      var shareAmt = box * sharePct / 100;
+      var snackAmt = box * snackPct / 100;
+      var snackCostAmt = snackAmt * snackCostPct / 100;
+      var income = shareAmt + snackAmt;
+      var fixedRentYear = num("rent") * 12;
+      var cutRentYear = box * rentCutPct / 100;
+      var rentYear = Math.max(fixedRentYear, cutRentYear);
+      var byCut = cutRentYear > fixedRentYear;
+      var others = [
+        ["月管理费 × 12", num("manage") * 12],
+        ["月空调费 × 12", num("ac") * 12],
+        ["月电费 × 12", num("power") * 12],
+        ["月人工费 × 12", num("labor") * 12],
+        ["月保养维修费 × 12", num("maintain") * 12]
+      ];
+      var otherAnnual = others.reduce(function (s, c) { return s + c[1]; }, 0);
+      var annualCost = snackCostAmt + rentYear + otherAnnual;
+      var profit = income - annualCost;
+      var label = profit > 0 ? "盈利" : profit < 0 ? "亏损" : "持平";
+
+      document.getElementById("profit").textContent = money(profit);
+      document.getElementById("profitState").textContent = label;
+      var boxEl = document.getElementById("profitBox");
+      boxEl.className = "profit" + (profit > 0 ? " good" : profit < 0 ? " bad" : "");
+      document.getElementById("fixedRent").textContent = money(fixedRentYear) + " 万元";
+      document.getElementById("cutRent").textContent = money(cutRentYear) + " 万元";
+      document.getElementById("fixedChip").className = "chip" + (byCut ? "" : " on");
+      document.getElementById("cutChip").className = "chip" + (byCut ? " on" : "");
+
+      var rows = [
+        ["分账金额", shareAmt, ""],
+        ["卖品", snackAmt, ""],
+        ["年收入合计", income, "sum"],
+        ["卖品成本（卖品 × " + snackCostPct + "%）", snackCostAmt, ""],
+        ["年房租（" + (byCut ? "按票房扣点" : "按固定房租") + "）", rentYear, ""]
+      ].concat(others.map(function (c) { return [c[0], c[1], ""]; }))
+       .concat([["年费用合计", annualCost, "sum"], ["年总盈利（" + label + "）", profit, "total"]]);
+
+      document.getElementById("rows").innerHTML = rows.map(function (r) {
+        return "<tr class=\"" + r[2] + "\"><td>" + r[0] + "</td><td>" + money(r[1]) + "</td></tr>";
+      }).join("");
+    }
+
+    document.querySelectorAll("input, select").forEach(function (el) {
+      el.addEventListener("input", calc);
+      el.addEventListener("change", calc);
+    });
+    calc();
+  </script>
+</body>
+</html>

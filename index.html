@@ -108,11 +108,17 @@
       box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
     }
     .result { padding-bottom: 18px; }
+    .summary {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
     .profit {
       border-radius: 14px;
       padding: 18px 16px 16px;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 0;
       background: #f4f7fb;
     }
     .profit .k { margin: 0; color: var(--muted); font-size: 13px; }
@@ -253,10 +259,17 @@
 
     <section class="card result">
       <h2>年总盈利</h2>
-      <div class="profit" id="profitBox">
-        <p class="k">年总盈利（万元）</p>
-        <p class="v" id="profit">0</p>
-        <p class="s" id="profitState">持平</p>
+      <div class="summary">
+        <div class="profit">
+          <p class="k">年总票房（万元）</p>
+          <p class="v" id="grossBox">0</p>
+          <p class="s">售出张数 × 平均票价</p>
+        </div>
+        <div class="profit" id="profitBox">
+          <p class="k">年总盈利（万元）</p>
+          <p class="v" id="profit">0</p>
+          <p class="s" id="profitState">持平</p>
+        </div>
       </div>
       <div class="compare">
         <div class="chip" id="fixedChip"><span>固定房租（年）</span><strong id="fixedRent">0 万元</strong></div>
@@ -345,6 +358,7 @@
       var profit = income - annualCost;
       var label = profit > 0 ? "盈利" : profit < 0 ? "亏损" : "持平";
 
+      document.getElementById("grossBox").textContent = money(grossBox);
       document.getElementById("profit").textContent = money(profit);
       document.getElementById("profitState").textContent = label;
       var boxEl = document.getElementById("profitBox");
@@ -368,7 +382,6 @@
         ["分账金额", shareAmt, ""],
         ["卖品", snackAmt, ""],
         ["售出张数", tickets, "", money(tickets) + " 张"],
-        ["年总票房（售出张数 × 平均票价）", grossBox, ""],
         ["售票平台返还（售出张数 × " + rebatePerTicket + " 元）", rebateAmt, ""],
         ["专资返还（年分账票房 × " + specialPct + "%）", specialAmt, ""],
         [vasLabel, vasAmt, ""],

@@ -190,6 +190,10 @@
           <span class="lbl">卖品成本占比 <span class="unit">占卖品收入，%</span></span>
           <input id="snackCost" type="number" inputmode="decimal" placeholder="输入卖品成本占比" />
         </label>
+        <label class="field">
+          <span class="lbl">售票平台返还 <span class="unit">占年总票房，%，默认 1.5</span></span>
+          <input id="rebate" type="number" inputmode="decimal" value="1.5" />
+        </label>
       </div>
 
       <div class="block">
@@ -220,8 +224,12 @@
             <input id="labor" type="number" inputmode="decimal" placeholder="0" />
           </label>
           <label class="field">
-            <span class="lbl">月保养维修费 <span class="unit">万元</span></span>
+            <span class="lbl">年保养维修费 <span class="unit">万元</span></span>
             <input id="maintain" type="number" inputmode="decimal" placeholder="0" />
+          </label>
+          <label class="field">
+            <span class="lbl">消防年度维保费 <span class="unit">万元</span></span>
+            <input id="fire" type="number" inputmode="decimal" value="2" />
           </label>
         </div>
       </div>
@@ -242,7 +250,7 @@
         <thead><tr><th>项目</th><th>金额（万元）</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="note">年总盈利 = 分账金额 + 卖品 − 卖品成本 − 年房租 − 其余五项月费用之和 × 12。卖品成本 = 卖品 × 卖品成本占比。年房租取固定房租（月保底租金 × 12）和票房扣点（年总票房 × 扣点比例）中较高的一项。分账金额按影院留存的票房分成计入收入。</p>
+      <p class="note">年总盈利 = 分账金额 + 卖品 + 售票平台返还 − 卖品成本 − 年房租 − 月管理费、月空调费、月电费、月人工费之和 × 12 − 年保养维修费 − 消防年度维保费。售票平台返还 = 年总票房 × 返还比例。卖品成本 = 卖品 × 卖品成本占比。年房租取固定房租（月保底租金 × 12）和票房扣点（年总票房 × 扣点比例）中较高的一项。分账金额按影院留存的票房分成计入收入。</p>
     </section>
   </main>
 
@@ -278,7 +286,9 @@
       var shareAmt = box * sharePct / 100;
       var snackAmt = box * snackPct / 100;
       var snackCostAmt = snackAmt * snackCostPct / 100;
-      var income = shareAmt + snackAmt;
+      var rebatePct = num("rebate");
+      var rebateAmt = box * rebatePct / 100;
+      var income = shareAmt + snackAmt + rebateAmt;
       var fixedRentYear = num("rent") * 12;
       var cutRentYear = box * rentCutPct / 100;
       var rentYear = Math.max(fixedRentYear, cutRentYear);
@@ -288,7 +298,8 @@
         ["月空调费 × 12", num("ac") * 12],
         ["月电费 × 12", num("power") * 12],
         ["月人工费 × 12", num("labor") * 12],
-        ["月保养维修费 × 12", num("maintain") * 12]
+        ["年保养维修费", num("maintain")],
+        ["消防年度维保费", num("fire")]
       ];
       var otherAnnual = others.reduce(function (s, c) { return s + c[1]; }, 0);
       var annualCost = snackCostAmt + rentYear + otherAnnual;
@@ -307,6 +318,7 @@
       var rows = [
         ["分账金额", shareAmt, ""],
         ["卖品", snackAmt, ""],
+        ["售票平台返还（年总票房 × " + rebatePct + "%）", rebateAmt, ""],
         ["年收入合计", income, "sum"],
         ["卖品成本（卖品 × " + snackCostPct + "%）", snackCostAmt, ""],
         ["年房租（" + (byCut ? "按票房扣点" : "按固定房租") + "）", rentYear, ""]

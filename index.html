@@ -179,6 +179,10 @@
           <input id="box" type="number" inputmode="decimal" placeholder="输入年总票房" />
         </label>
         <label class="field">
+          <span class="lbl">平均票价 <span class="unit">元</span></span>
+          <input id="avgPrice" type="number" inputmode="decimal" placeholder="输入平均票价" />
+        </label>
+        <label class="field">
           <span class="lbl">分账比例 <span class="unit">%，默认 52</span></span>
           <input id="share" type="number" inputmode="decimal" value="52" />
         </label>
@@ -191,8 +195,8 @@
           <input id="snackCost" type="number" inputmode="decimal" placeholder="输入卖品成本占比" />
         </label>
         <label class="field">
-          <span class="lbl">售票平台返还 <span class="unit">占年总票房，%，默认 1.5</span></span>
-          <input id="rebate" type="number" inputmode="decimal" value="1.5" />
+          <span class="lbl">售票平台返还 <span class="unit">元/张，默认 0.5</span></span>
+          <input id="rebate" type="number" inputmode="decimal" value="0.5" />
         </label>
         <label class="field">
           <span class="lbl">专资返还 <span class="unit">占年总票房，%</span></span>
@@ -254,7 +258,7 @@
         <thead><tr><th>项目</th><th>金额（万元）</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
-      <p class="note">年总盈利 = 分账金额 + 卖品 + 售票平台返还 + 专资返还 − 卖品成本 − 年房租 − 月管理费、月空调费、月电费、月人工费之和 × 12 − 年保养维修费 − 消防年度维保费。售票平台返还 = 年总票房 × 返还比例。专资返还 = 年总票房 × 专资返还比例。卖品成本 = 卖品 × 卖品成本占比。年房租取固定房租（月保底租金 × 12）和票房扣点（年总票房 × 扣点比例）中较高的一项。分账金额按影院留存的票房分成计入收入。</p>
+      <p class="note">年总盈利 = 分账金额 + 卖品 + 售票平台返还 + 专资返还 − 卖品成本 − 年房租 − 月管理费、月空调费、月电费、月人工费之和 × 12 − 年保养维修费 − 消防年度维保费。售出张数 = 年总票房 × 10000 ÷ 平均票价。售票平台返还 = 售出张数 × 每张返还金额，再换成万元。专资返还 = 年总票房 × 专资返还比例。卖品成本 = 卖品 × 卖品成本占比。年房租取固定房租（月保底租金 × 12）和票房扣点（年总票房 × 扣点比例）中较高的一项。分账金额按影院留存的票房分成计入收入。</p>
     </section>
   </main>
 
@@ -290,8 +294,10 @@
       var shareAmt = box * sharePct / 100;
       var snackAmt = box * snackPct / 100;
       var snackCostAmt = snackAmt * snackCostPct / 100;
-      var rebatePct = num("rebate");
-      var rebateAmt = box * rebatePct / 100;
+      var avgPrice = num("avgPrice");
+      var rebatePerTicket = num("rebate");
+      var tickets = avgPrice > 0 ? box * 10000 / avgPrice : 0;
+      var rebateAmt = tickets * rebatePerTicket / 10000;
       var specialPct = num("specialFund");
       var specialAmt = box * specialPct / 100;
       var income = shareAmt + snackAmt + rebateAmt + specialAmt;
@@ -324,7 +330,8 @@
       var rows = [
         ["分账金额", shareAmt, ""],
         ["卖品", snackAmt, ""],
-        ["售票平台返还（年总票房 × " + rebatePct + "%）", rebateAmt, ""],
+        ["售出张数", tickets, "", money(tickets) + " 张"],
+        ["售票平台返还（售出张数 × " + rebatePerTicket + " 元）", rebateAmt, ""],
         ["专资返还（年总票房 × " + specialPct + "%）", specialAmt, ""],
         ["年收入合计", income, "sum"],
         ["卖品成本（卖品 × " + snackCostPct + "%）", snackCostAmt, ""],
@@ -333,7 +340,8 @@
        .concat([["年费用合计", annualCost, "sum"], ["年总盈利（" + label + "）", profit, "total"]]);
 
       document.getElementById("rows").innerHTML = rows.map(function (r) {
-        return "<tr class=\"" + r[2] + "\"><td>" + r[0] + "</td><td>" + money(r[1]) + "</td></tr>";
+        var shown = r.length > 3 ? r[3] : money(r[1]);
+        return "<tr class=\"" + r[2] + "\"><td>" + r[0] + "</td><td>" + shown + "</td></tr>";
       }).join("");
     }
 
